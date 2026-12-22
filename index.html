@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>毛孩好生活：幸福店長</title>
+  <style>
+    :root {
+      /* 奶茶米白・暖橘黃・鼠尾草綠 三主色系 */
+      --bg-cream: #faf3e8;
+      --bg-warm: #f2e4cf;
+      --card: #fffdf9;
+      --card-soft: #f7efe2;
+      --ink: #5a3e2b;
+      --ink-soft: #8a6c56;
+      --line: #6b4c37;
+
+      --orange: #f59c3e;
+      --orange-bright: #ffb861;
+      --orange-deep: #d9771f;
+
+      --sage: #75a387;
+      --sage-light: #a5cab2;
+      --sage-deep: #4e785f;
+      --sage-bg: #ebf4ee;
+
+      --vip-gold: #ffd24d;
+      --vip-deep: #d99400;
+      --vip-bg: #fff8d6;
+
+      --danger: #e66f63;
+      --danger-deep: #c44a3f;
+      --blush: #f7c4bc;
+
+      --wood: #c99766;
+      --wood-light: #e0b688;
+      --wood-deep: #9c6d42;
+
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --font: "PingFang TC", "Hiragino Maru Gothic ProN", "Noto Sans TC", "Microsoft JhengHei", "Yu Gothic", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font);
+      color: var(--ink);
+      background-color: var(--bg-warm);
+      background-image:
+        radial-gradient(rgba(201, 151, 102, 0.16) 2px, transparent 2px),
+        radial-gradient(rgba(117, 163, 135, 0.14) 2px, transparent 2px),
+        linear-gradient(180deg, #fcf6ed 0%, #f1e1c8 100%);
+      background-size: 40px 40px, 40px 40px, 100% 100%;
+      background-position: 0 0, 20px 20px, 0 0;
+      touch-action: manipulation;
+    }
+
+    /* 外層舞台：電腦版像精緻繪本櫥窗，手機版滿版 */
+    .app-wrap {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      height: 100%;
+      max-height: 920px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-cream);
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(90, 62, 43, 0.22);
+    }
+
+    @media (min-width: 790px) and (min-height: 680px) {
+      .app-wrap {
+        padding: 16px;
+      }
+      .game-shell {
+        height: min(100%, 840px);
+        border: 4px solid var(--line);
+        border-radius: 30px;
+        box-shadow:
+          0 12px 0 rgba(90, 62, 43, 0.16),
+          0 28px 60px rgba(90, 62, 43, 0.25);
+      }
+    }
+
+    /* 畫面震動 & 紅框警示 */
+    .game-shell.shake {
+      animation: screenShake 0.34s cubic-bezier(.36,.07,.19,.97);
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0); }
+      18% { transform: translate(-7px, 2px) rotate(-0.4deg); }
+      36% { transform: translate(6px, -2px) rotate(0.4deg); }
+      54% { transform: translate(-5px, 1px) rotate(-0.25deg); }
+      72% { transform: translate(4px, -1px) rotate(0.2deg); }
+    }
+
+    .hurt-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: radial-gradient(circle, transparent 45%, rgba(230, 111, 99, 0.35) 100%);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .hurt-flash.active {
+      opacity: 1;
+    }
+
+    .vip-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 38;
+      box-shadow: inset 0 0 0 6px var(--vip-gold), inset 0 0 42px rgba(255, 210, 77, 0.55);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .vip-flash.active {
+      opacity: 1;
+    }
+
+    /* ===== 頂部遮雨棚 + 狀態列 ===== */
+    .top-area {
+      position: relative;
+      z-index: 15;
+      flex-shrink: 0;
+    }
+
+    .awning {
+      position: relative;
+      height: 22px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--sage) 0 44px,
+        #fffaf2 44px 88px
+      );
+      border-bottom: 3px solid var(--line);
+      box-shadow: 0 3px 0 rgba(90, 62, 43, 0.14);
+    }
+    .awning::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -9px;
+      height: 11px;
+      background-image:
+        radial-gradient(circle at 22px 0, var(--sage) 18px, transparent 19px),
+        radial-gradient(circle at 66px 0, #fffaf2 18px, transparent 19px);
+      background-size: 88px 11px;
+      background-repeat: repeat-x;
+      filter: drop-shadow(0 2.5px 0 rgba(90, 62, 43, 0.25));
+      pointer-events: none;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: 1.2fr 1.05fr 1fr auto;
+      gap: 8px;
+      padding: 16px 12px 8px;
+      align-items: stretch;
+    }
+
+    .hud-pill {
+      position: relative;
+      background: var(--card);
+      border: 2.5px solid var(--line);
+      border-radius: 16px;
+      padding: 5px 10px;
+      box-shadow: 0 3px 0 rgba(90, 62, 43, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .hud-value {
+      font-size: clamp(17px, 3.6vw, 22px);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-value.money {
+      color: var(--orange-deep);
+    }
+
+    .hud-value.pop {
+      animation: valuePop 0.28s cubic-bezier(.22,1.5,.36,1);
+    }
+    @keyframes valuePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    /* 時間條 */
+    .time-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .time-track {
+      height: 6px;
+      background: #efe2cf;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 2px;
+      border: 1.5px solid rgba(90, 62, 43, 0.22);
+    }
+    .time-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--sage), #95c5a7);
+      border-radius: 99px;
+      transition: width 0.12s linear, background-color 0.25s ease;
+    }
+    .hud-pill.urgent .hud-value {
+      color: var(--danger-deep);
+      animation: pulseUrgent 0.65s ease-in-out infinite;
+    }
+    .hud-pill.urgent .time-fill {
+      background: linear-gradient(90deg, var(--danger), #f1948a);
+    }
+    .hud-pill.vip-time {
+      background: var(--vip-bg);
+      border-color: var(--vip-deep);
+    }
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* 愛心好評度 */
+    .hearts {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-size: clamp(18px, 3.8vw, 22px);
+      line-height: 1.1;
+      margin-top: 1px;
+    }
+    .heart {
+      display: inline-block;
+      transition: transform 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
+    }
+    .heart.lost {
+      filter: grayscale(1);
+      opacity: 0.28;
+      transform: scale(0.84);
+    }
+    .heart.breaking {
+      animation: heartBreak 0.45s ease;
+    }
+    @keyframes heartBreak {
+      0% { transform: scale(1.3) rotate(0); }
+      30% { transform: scale(1.4) rotate(-18deg); }
+      60% { transform: scale(0.95) rotate(14deg); }
+      100% { transform: scale(0.84) rotate(0); opacity: 0.28; filter: grayscale(1); }
+    }
+
+    .sound-btn {
+      width: 44px;
+      min-width: 44px;
+      border: 2.5px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: 0 3px 0 rgba(90, 62, 43, 0.18);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .sound-btn:hover { background: #fff5e3; }
+    .sound-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(90, 62, 43, 0.18); }
+
+    /* Combo 浮動徽章 */
+    .combo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px 4px;
+      min-height: 28px;
+      gap: 8px;
+    }
+
+    .phase-chip {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--sage-bg);
+      color: var(--sage-deep);
+      border: 2px solid var(--sage);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+    .phase-chip.vip {
+      background: linear-gradient(90deg, #fff1a8, #ffd866);
+      color: #7c4d00;
+      border-color: var(--vip-deep);
+      animation: badgeBob 1.3s ease-in-out infinite;
+    }
+    @keyframes badgeBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .combo-badge {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 11px;
+      border-radius: 99px;
+      background: var(--card-soft);
+      color: var(--ink-soft);
+      border: 2px solid rgba(90, 62, 43, 0.28);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.2s cubic-bezier(.22,1.5,.36,1), background-color 0.2s ease;
+    }
+    .combo-badge.active {
+      background: linear-gradient(90deg, #ffb861, #f59c3e);
+      color: #fffdf9;
+      border-color: var(--line);
+      box-shadow: 0 2px 0 rgba(90, 62, 43, 0.25);
+      text-shadow: 0 1px 0 rgba(90, 62, 43, 0.35);
+    }
+    .combo-badge.super {
+      background: linear-gradient(90deg, #ff9966, #ffbe42);
+      box-shadow: 0 0 12px rgba(245, 156, 62, 0.55), 0 2px 0 rgba(90, 62, 43, 0.25);
+    }
+    .combo-badge.bump {
+      animation: comboBump 0.32s cubic-bezier(.22,1.6,.36,1);
+    }
+    @keyframes comboBump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22) rotate(-2deg); }
+      100% { transform: scale(1); }
+    }
+
+    /* ===== 店面主舞台 ===== */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 250, 232, 0.95) 0%, rgba(250, 243, 232, 0.2) 60%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(232, 214, 189, 0.25) 0 36px,
+          transparent 36px 72px
+        ),
+        linear-gradient(180deg, #fdf7ec 0%, #f6ead6 100%);
+    }
+
+    /* 窗戶與吊旗裝飾 */
+    .shop-decor {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bunting {
+      position: absolute;
+      top: 4px;
+      left: 5%;
+      right: 5%;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0.72;
+    }
+    .flag {
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 15px solid var(--sage-light);
+      transform-origin: top center;
+      animation: flagSway 3.6s ease-in-out infinite;
+    }
+    .flag:nth-child(even) { border-top-color: #f8c98a; animation-delay: -1.1s; }
+    .flag:nth-child(3n) { border-top-color: #f2b7ad; animation-delay: -2.2s; }
+    @keyframes flagSway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    .shop-window {
+      position: absolute;
+      top: 28px;
+      left: 18px;
+      width: 116px;
+      height: 82px;
+      background: linear-gradient(160deg, #e7f3ec 0%, #fffaf0 100%);
+      border: 3px solid rgba(107, 76, 55, 0.32);
+      border-radius: 16px;
+      box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.65);
+      overflow: hidden;
+      opacity: 0.85;
+    }
+    .shop-window::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: rgba(107, 76, 55, 0.25);
+      transform: translateX(-50%);
+    }
+    .shop-window::after {
+      content: "";
+      position: absolute;
+      top: 52%;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(107, 76, 55, 0.25);
+    }
+
+    .shop-shelf {
+      position: absolute;
+      top: 38px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      opacity: 0.8;
+    }
+    .shelf-items {
+      font-size: 20px;
+      letter-spacing: 3px;
+      padding: 0 8px 1px;
+    }
+    .shelf-board {
+      width: 118px;
+      height: 8px;
+      background: var(--wood-light);
+      border: 2px solid rgba(107, 76, 55, 0.45);
+      border-radius: 6px;
+    }
+
+    @media (max-width: 520px) {
+      .shop-window, .shop-shelf {
+        display: none;
+      }
+    }
+
+    /* 柔和小提示 Ribbon (如 VIP 登場) */
+    .event-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translate(-50%, -18px) scale(0.85);
+      z-index: 30;
+      pointer-events: none;
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-size: clamp(13px, 3vw, 16px);
+      font-weight: 900;
+      color: #6b4300;
+      background: linear-gradient(90deg, #ffe999, #ffd24d, #ffe999);
+      border: 3px solid var(--line);
+      box-shadow: 0 5px 0 rgba(90, 62, 43, 0.25), 0 12px 24px rgba(217, 148, 0, 0.3);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(.22,1.5,.36,1);
+    }
+    .event-banner.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .event-banner.combo-break {
+      background: #fbe8e5;
+      color: #9e3f35;
+      box-shadow: 0 4px 0 rgba(90, 62, 43, 0.2);
+    }
+
+    /* 顧客區 (3個櫃台位) */
+    .customers-row {
+      position: relative;
+      z-index: 8;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(8px, 2.2vw, 22px);
+      padding: 16px 10px 0;
+      min-height: 0;
+    }
+
+    .customer-slot {
+      position: relative;
+      flex: 1;
+      max-width: 196px;
+      min-width: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .customer-card {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      pointer-events: auto;
+      transform-origin: bottom center;
+      transition: transform 0.18s ease, opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .customer-card.entering {
+      animation: petEnter 0.38s cubic-bezier(.22,1.35,.36,1);
+    }
+    @keyframes petEnter {
+      0% { transform: translateY(48px) scale(0.72); opacity: 0; }
+      70% { transform: translateY(-6px) scale(1.04); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .customer-card.happy-pop {
+      animation: petHappy 0.22s ease;
+    }
+    @keyframes petHappy {
+      0% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.08); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .customer-card.wrong-shake {
+      animation: petWrong 0.32s ease;
+    }
+    @keyframes petWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-4deg); }
+      45% { transform: translateX(8px) rotate(4deg); }
+      70% { transform: translateX(-5px) rotate(-2deg); }
+    }
+
+    .customer-card.leaving-happy {
+      pointer-events: none;
+      animation: petLeaveHappy 0.38s ease forwards;
+    }
+    @keyframes petLeaveHappy {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      40% { transform: translateY(-20px) scale(1.12); opacity: 1; }
+      100% { transform: translateY(-48px) scale(0.85); opacity: 0; }
+    }
+
+    .customer-card.leaving-angry {
+      pointer-events: none;
+      animation: petLeaveAngry 0.44s ease forwards;
+    }
+    @keyframes petLeaveAngry {
+      0% { transform: translateY(0) scale(1); opacity: 1; filter: saturate(1.2); }
+      30% { transform: translateX(-6px) translateY(-4px) rotate(-6deg); opacity: 1; }
+      100% { transform: translateY(36px) scale(0.75) rotate(-10deg); opacity: 0; }
+    }
+
+    .customer-card:not(.active) {
+      transform: scale(0.92);
+      filter: brightness(0.97);
+    }
+    .customer-card:not(.active):hover {
+      transform: scale(0.96);
+    }
+
+    /* 需求對話框 */
+    .bubble {
+      position: relative;
+      background: var(--card);
+      border: 3px solid var(--line);
+      border-radius: 20px;
+      padding: 8px 10px 7px;
+      min-width: 90px;
+      max-width: 172px;
+      width: 96%;
+      box-shadow: 0 5px 0 rgba(90, 62, 43, 0.16);
+      margin-bottom: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .customer-card.active .bubble {
+      border-color: var(--orange-deep);
+      box-shadow:
+        0 0 0 4px rgba(245, 156, 62, 0.28),
+        0 6px 0 rgba(90, 62, 43, 0.2);
+      transform: translateY(-4px);
+    }
+    .customer-card.vip .bubble {
+      background: var(--vip-bg);
+      border-color: var(--vip-deep);
+    }
+    .customer-card.vip.active .bubble {
+      box-shadow:
+        0 0 0 5px rgba(255, 210, 77, 0.55),
+        0 6px 0 rgba(160, 108, 0, 0.28);
+    }
+
+    .bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -9px;
+      width: 14px;
+      height: 14px;
+      background: inherit;
+      border-right: 3px solid;
+      border-bottom: 3px solid;
+      border-color: inherit;
+      transform: translateX(-50%) rotate(45deg);
+      border-radius: 2px;
+    }
+
+    .vip-tag {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #ffea85, #ffc933);
+      color: #6b4300;
+      border: 2px solid var(--line);
+      border-radius: 99px;
+      padding: 1px 8px;
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 rgba(90, 62, 43, 0.22);
+      letter-spacing: 0.3px;
+      z-index: 2;
+    }
+
+    .active-pointer {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 16px;
+      line-height: 1;
+      opacity: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 0 rgba(90, 62, 43, 0.2));
+    }
+    .customer-card.active:not(.vip) .active-pointer {
+      opacity: 1;
+      animation: pointerBounce 0.7s ease-in-out infinite;
+    }
+    @keyframes pointerBounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -4px); }
+    }
+
+    .needs-list {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .need-slot {
+      position: relative;
+      width: clamp(36px, 8.6vw, 48px);
+      height: clamp(36px, 8.6vw, 48px);
+      border-radius: 13px;
+      background: var(--card-soft);
+      border: 2px solid rgba(90, 62, 43, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(21px, 5vw, 27px);
+      transition: transform 0.2s cubic-bezier(.22,1.5,.36,1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .need-slot.next-target {
+      background: #fff2db;
+      border: 2.5px solid var(--orange);
+      box-shadow: 0 0 0 2px rgba(245, 156, 62, 0.25);
+    }
+    .customer-card.active .need-slot.next-target {
+      animation: nextPulse 0.9s ease-in-out infinite;
+    }
+    @keyframes nextPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .need-slot.done {
+      background: var(--sage-bg);
+      border-color: var(--sage);
+      transform: scale(0.92);
+    }
+    .need-slot.done .need-emoji {
+      opacity: 0.35;
+      transform: scale(0.8);
+    }
+    .need-slot.done::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--sage-deep);
+      animation: checkPop 0.25s cubic-bezier(.22,1.7,.36,1);
+    }
+    @keyframes checkPop {
+      0% { transform: scale(0.2); }
+      100% { transform: scale(1); }
+    }
+
+    .order-arrow {
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-weight: 900;
+      margin: 0 -2px;
+      opacity: 0.7;
+    }
+
+    /* 耐心條 */
+    .patience-wrap {
+      margin-top: 7px;
+      width: 100%;
+      height: 8px;
+      background: #efe2cf;
+      border: 1.5px solid rgba(90, 62, 43, 0.35);
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+    .patience-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--sage);
+      border-radius: 99px;
+      transition: background-color 0.2s ease;
+    }
+    .patience-fill.warn {
+      background: var(--orange);
+    }
+    .patience-fill.danger {
+      background: var(--danger);
+      animation: barPulse 0.45s ease-in-out infinite;
+    }
+    @keyframes barPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.22); }
+    }
+
+    /* 毛孩身體與頭像 */
+    .pet-body {
+      position: relative;
+      width: clamp(74px, 16vw, 100px);
+      height: clamp(68px, 14.5vw, 90px);
+      border-radius: 50% 50% 42% 42%;
+      background: radial-gradient(circle at 35% 30%, #fffdf8 0%, #f4e6d2 100%);
+      border: 3px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(44px, 10vw, 60px);
+      line-height: 1;
+      box-shadow:
+        inset 0 -6px 0 rgba(201, 151, 102, 0.22),
+        0 6px 0 rgba(90, 62, 43, 0.14);
+      margin-bottom: -8px; /* 站在木頭櫃台後面 */
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .customer-card.active .pet-body {
+      border-color: var(--orange-deep);
+      box-shadow:
+        0 0 0 5px rgba(245, 156, 62, 0.24),
+        inset 0 -6px 0 rgba(245, 156, 62, 0.16);
+    }
+    .customer-card.vip .pet-body {
+      background: radial-gradient(circle at 35% 28%, #fffbe0 0%, #ffe07d 100%);
+      border-color: var(--vip-deep);
+      box-shadow:
+        0 0 22px rgba(255, 210, 77, 0.65),
+        inset 0 -6px 0 rgba(217, 148, 0, 0.22);
+    }
+    .customer-card.vip .pet-body::before {
+      content: "👑";
+      position: absolute;
+      top: -17px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-4deg);
+      font-size: clamp(20px, 4.4vw, 26px);
+      filter: drop-shadow(0 2px 2px rgba(90, 62, 43, 0.3));
+    }
+
+    .pet-mood {
+      position: absolute;
+      top: -4px;
+      right: -8px;
+      font-size: 20px;
+      line-height: 1;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(.22,1.6,.36,1);
+    }
+    .pet-mood.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .pet-name {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 99px;
+      padding: 1px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      z-index: 3;
+      box-shadow: 0 2px 0 rgba(90, 62, 43, 0.16);
+    }
+    .customer-card.vip .pet-name {
+      background: #fff2b2;
+      border-color: var(--vip-deep);
+      color: #6b4300;
+    }
+
+    .slot-placeholder {
+      width: 68px;
+      height: 12px;
+      border-radius: 99px;
+      background: rgba(156, 109, 66, 0.12);
+      margin-bottom: 10px;
+    }
+
+    /* 木質櫃台 */
+    .counter {
+      position: relative;
+      z-index: 12;
+      height: 36px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood) 68%, var(--wood-deep) 100%);
+      border-top: 3.5px solid var(--line);
+      border-bottom: 3.5px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      box-shadow: 0 4px 10px rgba(90, 62, 43, 0.14);
+    }
+
+    .counter-prop {
+      font-size: 20px;
+      line-height: 1;
+      transform: translateY(-9px);
+      filter: drop-shadow(0 2px 0 rgba(90, 62, 43, 0.25));
+      transition: transform 0.2s cubic-bezier(.22,1.6,.36,1);
+    }
+    .counter-bell.ring {
+      animation: bellRing 0.35s ease;
+    }
+    @keyframes bellRing {
+      0%, 100% { transform: translateY(-9px) rotate(0); }
+      25% { transform: translateY(-13px) rotate(-14deg); }
+      50% { transform: translateY(-11px) rotate(14deg); }
+      75% { transform: translateY(-10px) rotate(-8deg); }
+    }
+
+    .counter-label {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #fff7ea;
+      background: rgba(90, 62, 43, 0.34);
+      padding: 2px 12px;
+      border-radius: 99px;
+      text-shadow: 0 1px 0 rgba(90, 62, 43, 0.45);
+    }
+
+    /* ===== 下方商品按鈕區 ===== */
+    .dock {
+      position: relative;
+      z-index: 14;
+      flex-shrink: 0;
+      background:
+        radial-gradient(rgba(107, 76, 55, 0.06) 1.5px, transparent 1.5px),
+        linear-gradient(180deg, #f3e4cd 0%, #ebd6b8 100%);
+      background-size: 16px 16px, 100% 100%;
+      padding: 12px 12px 14px;
+    }
+
+    .dock-hint {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .items-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 9px;
+      }
+      .dock {
+        padding: 10px 10px 12px;
+      }
+      .hud {
+        grid-template-columns: 1.15fr 1fr 0.92fr auto;
+        gap: 6px;
+        padding: 15px 8px 6px;
+      }
+      .hud-pill {
+        padding: 4px 7px;
+        border-radius: 13px;
+      }
+      .sound-btn {
+        width: 38px;
+        min-width: 38px;
+        border-radius: 13px;
+        font-size: 18px;
+      }
+    }
+
+    .item-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 10px 6px 9px;
+      min-height: 92px;
+      border-radius: 20px;
+      border: 3px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 5px 0 var(--line), 0 9px 16px rgba(90, 62, 43, 0.12);
+      transition: transform 0.1s cubic-bezier(.22,1.5,.36,1), box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .item-btn[data-item="snack"] { background: linear-gradient(180deg, #fffdf8 0%, #fff0dc 100%); }
+    .item-btn[data-item="toy"]   { background: linear-gradient(180deg, #fffdf8 0%, #ffeae6 100%); }
+    .item-btn[data-item="bath"]  { background: linear-gradient(180deg, #fffdf8 0%, #e7f4ee 100%); }
+    .item-btn[data-item="groom"] { background: linear-gradient(180deg, #fffdf8 0%, #f5ecfb 100%); }
+
+    .item-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 0 var(--line), 0 12px 20px rgba(90, 62, 43, 0.16);
+    }
+
+    .item-btn:active,
+    .item-btn.pressed {
+      transform: translateY(4px) scale(0.96);
+      box-shadow: 0 1px 0 var(--line);
+    }
+
+    .item-btn.wrong-bump {
+      animation: btnWrong 0.28s ease;
+      background: #fbd9d4 !important;
+      border-color: var(--danger-deep);
+    }
+    @keyframes btnWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    @media (max-width: 560px) {
+      .item-btn {
+        min-height: 76px;
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: 8px 12px;
+        gap: 10px;
+      }
+      .item-meta {
+        align-items: flex-start !important;
+        text-align: left !important;
+      }
+    }
+
+    .item-emoji {
+      font-size: clamp(32px, 6.2vw, 40px);
+      line-height: 1.05;
+      filter: drop-shadow(0 2px 0 rgba(90, 62, 43, 0.12));
+      transition: transform 0.12s ease;
+    }
+    .item-btn:hover .item-emoji {
+      transform: scale(1.12) rotate(-5deg);
+    }
+
+    .item-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+    }
+
+    .item-name {
+      font-size: clamp(13px, 2.8vw, 15px);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .item-price {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--sage-deep);
+      background: rgba(117, 163, 135, 0.16);
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .key-cap {
+      position: absolute;
+      top: 6px;
+      left: 7px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid rgba(90, 62, 43, 0.25);
+      border-radius: 6px;
+      padding: 0 5px;
+      line-height: 1.4;
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .key-cap { display: none; }
+    }
+
+    /* ===== 特效層：Canvas 粒子 + 飄字 + 飛行商品 ===== */
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    .float-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 36;
+      overflow: hidden;
+    }
+
+    .float-text {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-weight: 900;
+      font-size: clamp(18px, 4vw, 24px);
+      color: var(--orange-deep);
+      text-shadow:
+        -2px -2px 0 #fffdf9,
+         2px -2px 0 #fffdf9,
+        -2px  2px 0 #fffdf9,
+         2px  2px 0 #fffdf9,
+         0    4px 8px rgba(90, 62, 43, 0.22);
+      white-space: nowrap;
+      animation: floatUp 0.95s cubic-bezier(.16,.84,.44,1) forwards;
+    }
+    .float-text.vip {
+      color: #c27800;
+      font-size: clamp(20px, 4.6vw, 28px);
+    }
+    .float-text.tip {
+      color: var(--sage-deep);
+      font-size: clamp(14px, 3vw, 17px);
+      animation-duration: 0.9s;
+    }
+    .float-text.bad {
+      color: var(--danger-deep);
+      font-size: clamp(16px, 3.6vw, 20px);
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+      18% { opacity: 1; transform: translate(-50%, -65%) scale(1.16); }
+      100% { opacity: 0; transform: translate(-50%, -175%) scale(0.95); }
+    }
+
+    .flying-item {
+      position: fixed;
+      font-size: 32px;
+      pointer-events: none;
+      z-index: 90;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 4px 6px rgba(90, 62, 43, 0.25));
+      transition: left 0.24s cubic-bezier(.25,.6,.35,1), top 0.24s cubic-bezier(.1,.8,.25,1), transform 0.24s ease, opacity 0.24s ease;
+    }
+
+    /* ===== 覆蓋畫面（開始 / 結算） ===== */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(90, 62, 43, 0.24);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      opacity: 1;
+      transition: opacity 0.25s ease;
+    }
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      max-height: calc(100% - 8px);
+      overflow-y: auto;
+      background: var(--card);
+      border: 4px solid var(--line);
+      border-radius: 28px;
+      padding: 22px 20px 20px;
+      text-align: center;
+      box-shadow:
+        0 10px 0 rgba(90, 62, 43, 0.2),
+        0 24px 48px rgba(90, 62, 43, 0.26);
+      animation: modalPop 0.34s cubic-bezier(.22,1.4,.36,1);
+    }
+    @keyframes modalPop {
+      0% { transform: scale(0.86) translateY(16px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-sound-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      border: 2.5px solid var(--line);
+      background: var(--card-soft);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 rgba(90, 62, 43, 0.16);
+      transition: transform 0.12s ease;
+    }
+    .modal-sound-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(90, 62, 43, 0.16); }
+
+    .logo-pets {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 38px;
+      margin-bottom: 4px;
+    }
+    .logo-pets span {
+      display: inline-block;
+      animation: logoHop 2.2s ease-in-out infinite;
+    }
+    .logo-pets span:nth-child(2) { animation-delay: 0.25s; font-size: 46px; }
+    .logo-pets span:nth-child(3) { animation-delay: 0.5s; }
+    @keyframes logoHop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .title-main {
+      margin: 0;
+      font-size: clamp(26px, 6.2vw, 34px);
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: 1px;
+      line-height: 1.15;
+    }
+
+    .title-sub {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 16px;
+      border-radius: 99px;
+      background: var(--sage);
+      color: #fffdf9;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      border: 2.5px solid var(--line);
+      box-shadow: 0 3px 0 rgba(90, 62, 43, 0.18);
+    }
+
+    .best-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 12px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: var(--vip-bg);
+      border: 2px solid var(--vip-deep);
+      font-size: 13px;
+      font-weight: 800;
+      color: #6b4300;
+    }
+
+    .how-to {
+      margin: 16px 0 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .how-step {
+      background: var(--bg-cream);
+      border: 2px solid rgba(90, 62, 43, 0.25);
+      border-radius: 16px;
+      padding: 10px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .how-icon {
+      font-size: 22px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .how-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .how-desc {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      line-height: 1.3;
+    }
+
+    .tips-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .mini-tip {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--sage-bg);
+      color: var(--sage-deep);
+      border: 1.5px solid var(--sage-light);
+    }
+    .mini-tip.gold {
+      background: var(--vip-bg);
+      color: #7c4d00;
+      border-color: #e6c24a;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: 3px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(180deg, var(--orange-bright) 0%, var(--orange) 100%);
+      color: #fffdf9;
+      font-family: inherit;
+      font-size: clamp(18px, 4.4vw, 21px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      padding: 13px 20px;
+      cursor: pointer;
+      text-shadow: 0 2px 0 rgba(122, 62, 10, 0.45);
+      box-shadow: 0 6px 0 var(--line), 0 12px 22px rgba(217, 119, 31, 0.28);
+      transition: transform 0.1s cubic-bezier(.22,1.5,.36,1), box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .primary-btn:hover {
+      filter: brightness(1.04);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 var(--line), 0 16px 24px rgba(217, 119, 31, 0.34);
+    }
+    .primary-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--line);
+    }
+
+    .secondary-btn {
+      margin-top: 10px;
+      width: 100%;
+      border: 2.5px solid rgba(90, 62, 43, 0.35);
+      border-radius: 16px;
+      background: var(--card-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .secondary-btn:hover { background: #efe2cf; }
+    .secondary-btn:active { transform: translateY(1px); }
+
+    /* 結算畫面專屬 */
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 10px auto 12px;
+      padding: 7px 18px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #e7f3ec, #d4ebdd);
+      border: 2.5px solid var(--sage-deep);
+      color: var(--sage-deep);
+      font-size: clamp(16px, 4vw, 19px);
+      font-weight: 900;
+      box-shadow: 0 3px 0 rgba(90, 62, 43, 0.16);
+    }
+    .rank-badge.legend {
+      background: linear-gradient(90deg, #fff0a3, #ffd147);
+      border-color: var(--vip-deep);
+      color: #6b4300;
+    }
+
+    .result-score-box {
+      background: var(--bg-cream);
+      border: 3px solid var(--line);
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .result-score-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+    .result-score-val {
+      font-size: clamp(32px, 8vw, 42px);
+      font-weight: 900;
+      color: var(--orange-deep);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .new-record-tag {
+      position: absolute;
+      top: -11px;
+      right: 14px;
+      background: linear-gradient(90deg, #ff7b6e, #f59c3e);
+      color: #fffdf9;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 99px;
+      border: 2px solid var(--line);
+      box-shadow: 0 2px 0 rgba(90, 62, 43, 0.22);
+      animation: badgeBob 1.1s ease-in-out infinite;
+    }
+    .new-record-tag.hidden { display: none; }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--card-soft);
+      border: 2px solid rgba(90, 62, 43, 0.22);
+      border-radius: 15px;
+      padding: 8px 6px;
+    }
+    .stat-k {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-bottom: 2px;
+    }
+    .stat-v {
+      font-size: clamp(15px, 3.6vw, 18px);
+      font-weight: 900;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .result-comment {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 0 0 14px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 390px) {
+      .how-to { gap: 5px; }
+      .how-step { padding: 8px 4px 7px; }
+      .how-icon { font-size: 19px; }
+      .modal { padding: 18px 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="game-shell" id="gameShell">
+      <!-- 警示與VIP光暈 -->
+      <div class="hurt-flash" id="hurtFlash"></div>
+      <div class="vip-flash" id="vipFlash"></div>
+
+      <!-- 頂部遮雨棚與狀態列 -->
+      <div class="top-area">
+        <div class="awning"></div>
+        <div class="hud">
+          <div class="hud-pill">
+            <div class="hud-label">💰 今日營收</div>
+            <div class="hud-value money" id="hudRevenue">$0</div>
+          </div>
+
+          <div class="hud-pill" id="timePill">
+            <div class="time-row">
+              <div class="hud-label">⏱️ 剩餘時間</div>
+              <div class="hud-value" id="hudTime">60s</div>
+            </div>
+            <div class="time-track">
+              <div class="time-fill" id="timeFill"></div>
+            </div>
+          </div>
+
+          <div class="hud-pill">
+            <div class="hud-label">💗 好評度</div>
+            <div class="hearts" id="hudHearts" aria-label="好評愛心">
+              <span class="heart">❤️</span>
+              <span class="heart">❤️</span>
+              <span class="heart">❤️</span>
+            </div>
+          </div>
+
+          <button class="sound-btn" id="hudSoundBtn" type="button" title="切換音效" aria-label="切換音效">🔊</button>
+        </div>
+
+        <div class="combo-bar">
+          <div class="phase-chip" id="phaseChip">🌼 溫暖營業中</div>
+          <div class="combo-badge" id="comboBadge">Combo 0 • 繼續加油</div>
+        </div>
+      </div>
+
+      <!-- 中央店面與毛孩櫃台 -->
+      <div class="stage" id="stage">
+        <div class="shop-decor" aria-hidden="true">
+          <div class="bunting">
+            <span class="flag"></span><span class="flag"></span><span class="flag"></span>
+            <span class="flag"></span><span class="flag"></span><span class="flag"></span>
+            <span class="flag"></span><span class="flag"></span><span class="flag"></span>
+            <span class="flag"></span><span class="flag"></span><span class="flag"></span>
+          </div>
+          <div class="shop-window"></div>
+          <div class="shop-shelf">
+            <div class="shelf-items">🪴🧴🐾</div>
+            <div class="shelf-board"></div>
+          </div>
+        </div>
+
+        <div class="event-banner" id="eventBanner">👑 黃金VIP毛孩登場！雙倍營業額！</div>
+
+        <div class="customers-row" id="customersRow">
+          <div class="customer-slot" data-slot="0"></div>
+          <div class="customer-slot" data-slot="1"></div>
+          <div class="customer-slot" data-slot="2"></div>
+        </div>
+
+        <div class="counter">
+          <div class="counter-prop counter-bell" id="counterBell">🔔</div>
+          <div class="counter-label">🐾 毛孩好生活櫃台 🐾</div>
+          <div class="counter-prop">🪴</div>
+        </div>
+      </div>
+
+      <!-- 下方商品服務按鈕區 -->
+      <div class="dock">
+        <div class="dock-hint" id="dockHint">👆 依序點擊對話框需要的商品，點擊毛孩可切換接待</div>
+        <div class="items-grid" id="itemsGrid">
+          <button class="item-btn" data-item="snack" type="button">
+            <span class="key-cap">1</span>
+            <span class="item-emoji">🦴</span>
+            <span class="item-meta">
+              <span class="item-name">肉乾零食</span>
+              <span class="item-price">+$100</span>
+            </span>
+          </button>
+          <button class="item-btn" data-item="toy" type="button">
+            <span class="key-cap">2</span>
+            <span class="item-emoji">🧸</span>
+            <span class="item-meta">
+              <span class="item-name">療癒玩具</span>
+              <span class="item-price">+$110</span>
+            </span>
+          </button>
+          <button class="item-btn" data-item="bath" type="button">
+            <span class="key-cap">3</span>
+            <span class="item-emoji">🛁</span>
+            <span class="item-meta">
+              <span class="item-name">香香洗澡</span>
+              <span class="item-price">+$130</span>
+            </span>
+          </button>
+          <button class="item-btn" data-item="groom" type="button">
+            <span class="key-cap">4</span>
+            <span class="item-emoji">✂️</span>
+            <span class="item-meta">
+              <span class="item-name">造型美容</span>
+              <span class="item-price">+$140</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 特效層 -->
+      <canvas id="fxCanvas"></canvas>
+      <div class="float-layer" id="floatLayer"></div>
+
+      <!-- 開始畫面 -->
+      <div class="overlay" id="startOverlay">
+        <div class="modal">
+          <button class="modal-sound-btn" id="startSoundBtn" type="button" title="切換音效" aria-label="切換音效">🔊</button>
+          <div class="logo-pets" aria-hidden="true">
+            <span>🐱</span><span>🐶</span><span>🐰</span>
+          </div>
+          <h1 class="title-main">毛孩好生活</h1>
+          <div class="title-sub">幸福店長</div>
+          <div class="best-chip" id="startBestChip" style="display:none;">🏆 最高紀錄：<span id="startBestVal">$0</span></div>
+
+          <div class="how-to">
+            <div class="how-step">
+              <div class="how-icon">🐶💬</div>
+              <div class="how-title">1. 看需求</div>
+              <div class="how-desc">毛孩想要 1～2 個商品或服務</div>
+            </div>
+            <div class="how-step">
+              <div class="how-icon">🦴🧸🛁✂️</div>
+              <div class="how-title">2. 依序點擊</div>
+              <div class="how-desc">點擊下方按鈕交給目標毛孩</div>
+            </div>
+            <div class="how-step">
+              <div class="how-icon">💰✨</div>
+              <div class="how-title">3. 連擊賺小費</div>
+              <div class="how-desc">連續答對享 Combo 加成！</div>
+            </div>
+          </div>
+
+          <div class="tips-row">
+            <span class="mini-tip gold">👑 30秒後出現黃金VIP（雙倍營收）</span>
+            <span class="mini-tip">❤️ 共 3 顆好評愛心</span>
+            <span class="mini-tip">⏱️ 60秒限時挑戰</span>
+          </div>
+
+          <button class="primary-btn" id="startBtn" type="button">🏪 開店營業</button>
+        </div>
+      </div>
+
+      <!-- 結算畫面 -->
+      <div class="overlay hidden" id="resultOverlay">
+        <div class="modal">
+          <button class="modal-sound-btn" id="resultSoundBtn" type="button" title="切換音效" aria-label="切換音效">🔊</button>
+          <div class="logo-pets" aria-hidden="true" id="resultEmoji">
+            <span>🎉</span><span>🐶</span><span>✨</span>
+          </div>
+          <h2 class="title-main" id="resultTitle">打烊囉！辛苦了</h2>
+          <div class="rank-badge" id="resultRank">🎀 溫柔小店長</div>
+
+          <div class="result-score-box">
+            <div class="new-record-tag hidden" id="newRecordTag">✨ 新紀錄！</div>
+            <div class="result-score-label">今日總營業額</div>
+            <div class="result-score-val" id="resRevenue">$0</div>
+          </div>
+
+          <div class="result-grid">
+            <div class="stat-box">
+              <div class="stat-k">🏆 最高紀錄</div>
+              <div class="stat-v" id="resBest">$0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">🐾 服務客數</div>
+              <div class="stat-v" id="resServed">0 位</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">🔥 最高連擊</div>
+              <div class="stat-v" id="resCombo">0</div>
+            </div>
+          </div>
+
+          <p class="result-comment" id="resultComment">毛孩們都開心地搖尾巴回家囉！</p>
+
+          <button class="primary-btn" id="retryBtn" type="button">☀️ 明天再戰（再玩一次）</button>
+          <button class="secondary-btn" id="homeBtn" type="button">回到店門口</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ===== 遊戲設定 ===== */
+      const GAME_DURATION = 60;
+      const MAX_HEARTS = 3;
+      const MAX_SLOTS = 3;
+      const VIP_START_TIME = 30; // 剩餘30秒起登場黃金VIP
+      const STORAGE_BEST_KEY = "petHappyShop_bestRevenue_v1";
+      const STORAGE_MUTE_KEY = "petHappyShop_muted_v1";
+
+      const ITEMS = {
+        snack: { id: "snack", name: "肉乾零食", emoji: "🦴", price: 100, tone: 523.25 },
+        toy:   { id: "toy",   name: "療癒玩具", emoji: "🧸", price: 110, tone: 587.33 },
+        bath:  { id: "bath",  name: "香香洗澡", emoji: "🛁", price: 130, tone: 659.25 },
+        groom: { id: "groom", name: "造型美容", emoji: "✂️", price: 140, tone: 783.99 },
+      };
+      const ITEM_KEYS = Object.keys(ITEMS);
+
+      const PET_TYPES = [
+        { emoji: "🐶", names: ["柴柴", "布丁狗", "小旺", "麻糬", "豆皮"] },
+        { emoji: "🐱", names: ["橘橘", "奶油", "咪嚕", "茶碗", "奶昔"] },
+        { emoji: "🐰", names: ["白兔兔", "糰子", "棉花糖", "可可", "雪球"] },
+      ];
+
+      /* ===== Web Audio API 合成音效 ===== */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          try {
+            this.muted = localStorage.getItem(STORAGE_MUTE_KEY) === "1";
+          } catch (_) {
+            this.muted = false;
+          }
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          try {
+            localStorage.setItem(STORAGE_MUTE_KEY, this.muted ? "1" : "0");
+          } catch (_) {}
+          if (!this.muted) {
+            this.playPop(659.25);
+          }
+          return this.muted;
+        }
+
+        tone(freq, { type = "sine", start = 0, duration = 0.12, gain = 0.14, slideTo = null } = {}) {
+          if (this.muted) return;
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime + start;
+          const osc = ctx.createOscillator();
+          const vol = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+          }
+          vol.gain.setValueAtTime(0.0001, now);
+          vol.gain.linearRampToValueAtTime(gain, now + 0.015);
+          vol.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(vol);
+          vol.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        playPop(baseFreq = 523.25) {
+          this.tone(baseFreq, { type: "triangle", duration: 0.1, gain: 0.14, slideTo: baseFreq * 1.18 });
+        }
+
+        playChaChing(combo = 1, isVip = false) {
+          const boost = Math.min(combo - 1, 7) * 28;
+          this.tone(784 + boost, { type: "sine", start: 0, duration: 0.14, gain: 0.15 });
+          this.tone(1046.5 + boost, { type: "triangle", start: 0.065, duration: 0.24, gain: 0.16 });
+          if (isVip) {
+            this.tone(1318.5 + boost, { type: "sine", start: 0.13, duration: 0.3, gain: 0.15 });
+            this.tone(1568 + boost, { type: "sine", start: 0.19, duration: 0.36, gain: 0.13 });
+          }
+        }
+
+        playDoorBell() {
+          this.tone(880, { type: "sine", start: 0, duration: 0.12, gain: 0.05 });
+          this.tone(1174.66, { type: "sine", start: 0.06, duration: 0.16, gain: 0.04 });
+        }
+
+        playVipArrive() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          notes.forEach((n, i) => {
+            this.tone(n, { type: "triangle", start: i * 0.065, duration: 0.22, gain: 0.12 });
+          });
+        }
+
+        playOops() {
+          this.tone(240, { type: "sawtooth", start: 0, duration: 0.14, gain: 0.09, slideTo: 155 });
+          this.tone(185, { type: "triangle", start: 0.06, duration: 0.16, gain: 0.11, slideTo: 120 });
+        }
+
+        playLeave() {
+          this.tone(330, { type: "sawtooth", start: 0, duration: 0.15, gain: 0.075, slideTo: 290 });
+          this.tone(262, { type: "triangle", start: 0.12, duration: 0.2, gain: 0.09, slideTo: 196 });
+        }
+
+        playTick() {
+          this.tone(920, { type: "square", start: 0, duration: 0.045, gain: 0.035 });
+        }
+
+        playOpenShop() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => {
+            this.tone(n, { type: "triangle", start: i * 0.08, duration: 0.22, gain: 0.13 });
+          });
+        }
+
+        playClosing(early = false) {
+          if (early) {
+            const notes = [392, 349.23, 329.63, 261.63];
+            notes.forEach((n, i) => {
+              this.tone(n, { type: "triangle", start: i * 0.12, duration: 0.28, gain: 0.12 });
+            });
+          } else {
+            const notes = [523.25, 659.25, 783.99, 659.25, 1046.5];
+            const times = [0, 0.1, 0.2, 0.32, 0.44];
+            notes.forEach((n, i) => {
+              this.tone(n, { type: "triangle", start: times[i], duration: i === 4 ? 0.48 : 0.18, gain: 0.14 });
+            });
+          }
+        }
+      }
+
+      /* ===== 粒子特效系統（輕量 Canvas） ===== */
+      class ParticleSystem {
+        constructor(canvas, container) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext("2d");
+          this.container = container;
+          this.particles = [];
+          this.dpr = 1;
+          this.resize();
+          window.addEventListener("resize", () => this.resize());
+        }
+
+        resize() {
+          const rect = this.container.getBoundingClientRect();
+          this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+          this.width = Math.max(1, rect.width);
+          this.height = Math.max(1, rect.height);
+          this.canvas.width = Math.floor(this.width * this.dpr);
+          this.canvas.height = Math.floor(this.height * this.dpr);
+          this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        }
+
+        burst(x, y, options = {}) {
+          const {
+            count = 16,
+            colors = ["#ffb861", "#ffd24d", "#75a387", "#f7a89e"],
+            symbols = ["✨", "💛", "🪙", "💚"],
+            speed = 210,
+            gravity = 380,
+          } = options;
+
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+            const v = speed * (0.45 + Math.random() * 0.72);
+            const useSymbol = i % 3 === 0 && symbols.length > 0;
+            this.particles.push({
+              x, y,
+              vx: Math.cos(angle) * v,
+              vy: Math.sin(angle) * v - (60 + Math.random() * 80),
+              size: useSymbol ? 16 + Math.random() * 8 : 5 + Math.random() * 5,
+              color: colors[i % colors.length],
+              symbol: useSymbol ? symbols[Math.floor(Math.random() * symbols.length)] : null,
+              life: 0,
+              maxLife: 0.65 + Math.random() * 0.42,
+              gravity,
+              rotation: Math.random() * Math.PI * 2,
+              vRot: (Math.random() - 0.5) * 8,
+            });
+          }
+        }
+
+        confettiShower(count = 42) {
+          const colors = ["#ffb861", "#ffd24d", "#75a387", "#f28b82", "#fffdf9"];
+          for (let i = 0; i < count; i++) {
+            this.particles.push({
+              x: Math.random() * this.width,
+              y: -15 - Math.random() * 80,
+              vx: (Math.random() - 0.5) * 140,
+              vy: 90 + Math.random() * 140,
+              size: 7 + Math.random() * 6,
+              color: colors[i % colors.length],
+              symbol: i % 8 === 0 ? "✨" : null,
+              life: 0,
+              maxLife: 1.5 + Math.random() * 1.1,
+              gravity: 160,
+              rotation: Math.random() * Math.PI * 2,
+              vRot: (Math.random() - 0.5) * 10,
+            });
+          }
+        }
+
+        updateAndDraw(dt) {
+          if (this.particles.length === 0) return;
+          const ctx = this.ctx;
+          ctx.clearRect(0, 0, this.width, this.height);
+
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.life += dt;
+            if (p.life >= p.maxLife) {
+              this.particles.splice(i, 1);
+              continue;
+            }
+            p.vy += p.gravity * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rotation += p.vRot * dt;
+
+            const t = p.life / p.maxLife;
+            const alpha = t < 0.7 ? 1 : (1 - t) / 0.3;
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rotation);
+
+            if (p.symbol) {
+              ctx.font = `${Math.round(p.size)}px sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(p.symbol, 0, 0);
+            } else {
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.roundRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.68, 3);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          if (this.particles.length === 0) {
+            ctx.clearRect(0, 0, this.width, this.height);
+          }
+        }
+
+        clear() {
+          this.particles.length = 0;
+          this.ctx.clearRect(0, 0, this.width, this.height);
+        }
+      }
+
+      /* ===== DOM 參照 ===== */
+      const el = {
+        shell: document.getElementById("gameShell"),
+        hurtFlash: document.getElementById("hurtFlash"),
+        vipFlash: document.getElementById("vipFlash"),
+        hudRevenue: document.getElementById("hudRevenue"),
+        hudTime: document.getElementById("hudTime"),
+        timePill: document.getElementById("timePill"),
+        timeFill: document.getElementById("timeFill"),
+        hudHearts: document.getElementById("hudHearts"),
+        phaseChip: document.getElementById("phaseChip"),
+        comboBadge: document.getElementById("comboBadge"),
+        counterBell: document.getElementById("counterBell"),
+        eventBanner: document.getElementById("eventBanner"),
+        slotEls: Array.from(document.querySelectorAll(".customer-slot")),
+        itemBtns: Array.from(document.querySelectorAll(".item-btn")),
+        floatLayer: document.getElementById("floatLayer"),
+        fxCanvas: document.getElementById("fxCanvas"),
+        startOverlay: document.getElementById("startOverlay"),
+        resultOverlay: document.getElementById("resultOverlay"),
+        startBestChip: document.getElementById("startBestChip"),
+        startBestVal: document.getElementById("startBestVal"),
+        startBtn: document.getElementById("startBtn"),
+        retryBtn: document.getElementById("retryBtn"),
+        homeBtn: document.getElementById("homeBtn"),
+        soundBtns: [
+          document.getElementById("hudSoundBtn"),
+          document.getElementById("startSoundBtn"),
+          document.getElementById("resultSoundBtn"),
+        ],
+        resultEmoji: document.getElementById("resultEmoji"),
+        resultTitle: document.getElementById("resultTitle"),
+        resultRank: document.getElementById("resultRank"),
+        newRecordTag: document.getElementById("newRecordTag"),
+        resRevenue: document.getElementById("resRevenue"),
+        resBest: document.getElementById("resBest"),
+        resServed: document.getElementById("resServed"),
+        resCombo: document.getElementById("resCombo"),
+        resultComment: document.getElementById("resultComment"),
+      };
+
+      const sound = new SoundEngine();
+      const fx = new ParticleSystem(el.fxCanvas, el.shell);
+
+      /* ===== 遊戲狀態 ===== */
+      const state = {
+        mode: "title", // title | playing | ended
+        revenue: 0,
+        bestRevenue: loadBestRevenue(),
+        hearts: MAX_HEARTS,
+        timeLeft: GAME_DURATION,
+        lastWholeSecond: GAME_DURATION,
+        combo: 0,
+        maxCombo: 0,
+        servedCount: 0,
+        vipServed: 0,
+        slots: [null, null, null],
+        activeSlot: -1,
+        nextCustomerId: 1,
+        spawnTimer: 0,
+        vipPhaseTriggered: false,
+        pendingVipSpawn: false,
+        ordersSinceVip: 0,
+        lastFrameTime: 0,
+        bannerTimer: null,
+        countUpRaf: null,
+      };
+
+      function loadBestRevenue() {
+        try {
+          const val = parseInt(localStorage.getItem(STORAGE_BEST_KEY) || "0", 10);
+          return Number.isFinite(val) && val > 0 ? val : 0;
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      function saveBestRevenue(val) {
+        try {
+          localStorage.setItem(STORAGE_BEST_KEY, String(Math.floor(val)));
+        } catch (_) {}
+      }
+
+      function formatMoney(n) {
+        return "$" + Math.floor(n).toLocaleString("en-US");
+      }
+
+      function updateSoundButtons() {
+        const icon = sound.muted ? "🔇" : "🔊";
+        el.soundBtns.forEach((btn) => {
+          btn.textContent = icon;
+          btn.setAttribute("aria-label", sound.muted ? "開啟音效" : "靜音");
+        });
+      }
+
+      function refreshStartBest() {
+        if (state.bestRevenue > 0) {
+          el.startBestChip.style.display = "inline-flex";
+          el.startBestVal.textContent = formatMoney(state.bestRevenue);
+        } else {
+          el.startBestChip.style.display = "none";
+        }
+      }
+
+      /* ===== 介面回饋輔助 ===== */
+      function showBanner(text, variant = "vip", duration = 2300) {
+        el.eventBanner.textContent = text;
+        el.eventBanner.classList.remove("combo-break");
+        if (variant === "combo-break") el.eventBanner.classList.add("combo-break");
+        el.eventBanner.classList.add("show");
+        if (state.bannerTimer) clearTimeout(state.bannerTimer);
+        state.bannerTimer = setTimeout(() => {
+          el.eventBanner.classList.remove("show");
+        }, duration);
+      }
+
+      function ringBell() {
+        el.counterBell.classList.remove("ring");
+        void el.counterBell.offsetWidth;
+        el.counterBell.classList.add("ring");
+      }
+
+      function triggerShake() {
+        el.shell.classList.remove("shake");
+        void el.shell.offsetWidth;
+        el.shell.classList.add("shake");
+      }
+
+      function flashHurt() {
+        el.hurtFlash.classList.add("active");
+        setTimeout(() => el.hurtFlash.classList.remove("active"), 220);
+      }
+
+      function flashVip() {
+        el.vipFlash.classList.add("active");
+        setTimeout(() => el.vipFlash.classList.remove("active"), 900);
+      }
+
+      function spawnFloatText(text, x, y, extraClass = "") {
+        const div = document.createElement("div");
+        div.className = "float-text" + (extraClass ? " " + extraClass : "");
+        div.textContent = text;
+        div.style.left = x + "px";
+        div.style.top = y + "px";
+        el.floatLayer.appendChild(div);
+        div.addEventListener("animationend", () => div.remove(), { once: true });
+      }
+
+      function getShellRelativeCenter(node) {
+        const shellRect = el.shell.getBoundingClientRect();
+        const r = node.getBoundingClientRect();
+        return {
+          x: r.left - shellRect.left + r.width / 2,
+          y: r.top - shellRect.top + r.height / 2,
+        };
+      }
+
+      function spawnFlyingItem(emoji, fromBtn, toNode) {
+        if (!fromBtn || !toNode) return;
+        const fr = fromBtn.getBoundingClientRect();
+        const tr = toNode.getBoundingClientRect();
+        const ghost = document.createElement("div");
+        ghost.className = "flying-item";
+        ghost.textContent = emoji;
+        ghost.style.left = fr.left + fr.width / 2 + "px";
+        ghost.style.top = fr.top + fr.height / 2 + "px";
+        document.body.appendChild(ghost);
+
+        requestAnimationFrame(() => {
+          ghost.style.left = tr.left + tr.width / 2 + "px";
+          ghost.style.top = tr.top + tr.height / 2 + "px";
+          ghost.style.transform = "translate(-50%, -50%) scale(0.75)";
+          ghost.style.opacity = "0.85";
+        });
+        setTimeout(() => ghost.remove(), 260);
+      }
+
+      /* ===== HUD 更新 ===== */
+      function updateHud(popMoney = false) {
+        el.hudRevenue.textContent = formatMoney(state.revenue);
+        if (popMoney) {
+          el.hudRevenue.classList.remove("pop");
+          void el.hudRevenue.offsetWidth;
+          el.hudRevenue.classList.add("pop");
+        }
+
+        const shownTime = Math.max(0, Math.ceil(state.timeLeft));
+        el.hudTime.textContent = shownTime + "s";
+        const pct = Math.max(0, Math.min(100, (state.timeLeft / GAME_DURATION) * 100));
+        el.timeFill.style.width = pct + "%";
+
+        el.timePill.classList.toggle("urgent", state.timeLeft <= 10 && state.mode === "playing");
+        el.timePill.classList.toggle("vip-time", state.vipPhaseTriggered && state.timeLeft > 10 && state.mode === "playing");
+
+        if (state.vipPhaseTriggered) {
+          el.phaseChip.className = "phase-chip vip";
+          el.phaseChip.textContent = "👑 黃金VIP尖峰 • 雙倍營收";
+        } else if (state.timeLeft <= 45) {
+          el.phaseChip.className = "phase-chip";
+          el.phaseChip.textContent = "🐾 人氣尖峰中";
+        } else {
+          el.phaseChip.className = "phase-chip";
+          el.phaseChip.textContent = "🌼 溫暖營業中";
+        }
+      }
+
+      function updateHearts(breakingIndex = -1) {
+        const hearts = el.hudHearts.querySelectorAll(".heart");
+        hearts.forEach((h, i) => {
+          h.classList.remove("breaking");
+          if (i < state.hearts) {
+            h.classList.remove("lost");
+          } else {
+            if (i === breakingIndex) {
+              h.classList.add("breaking");
+            }
+            h.classList.add("lost");
+          }
+        });
+      }
+
+      function getComboTip(combo) {
+        if (combo < 2) return 0;
+        return Math.min(combo - 1, 6) * 20; // +$20 ~ +$120 小費
+      }
+
+      function updateComboBadge(bump = false) {
+        const tip = getComboTip(state.combo);
+        el.comboBadge.classList.remove("active", "super", "bump");
+        if (state.combo >= 2) {
+          el.comboBadge.classList.add("active");
+          if (state.combo >= 5) el.comboBadge.classList.add("super");
+          el.comboBadge.textContent = `🔥 Combo ${state.combo} • 小費 +$${tip}`;
+        } else if (state.combo === 1) {
+          el.comboBadge.textContent = `✨ Combo 1 • 再來一單拿小費`;
+        } else {
+          el.comboBadge.textContent = `Combo 0 • 繼續加油`;
+        }
+        if (bump) {
+          void el.comboBadge.offsetWidth;
+          el.comboBadge.classList.add("bump");
+        }
+      }
+
+      /* ===== 顧客產生與管理 ===== */
+      function getMaxConcurrentCustomers() {
+        if (state.timeLeft > 47) return 2;
+        return 3;
+      }
+
+      function countActiveCustomers() {
+        return state.slots.filter((c) => c !== null && !c.exiting).length;
+      }
+
+      function pickPreferredSlot(emptyIndices) {
+        // 讓 1 位時偏中間、2 位時優先兩側對稱或中+側
+        if (emptyIndices.includes(1)) return 1;
+        return emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+      }
+
+      function spawnCustomer(forceVip = false) {
+        const emptyIndices = [];
+        for (let i = 0; i < MAX_SLOTS; i++) {
+          if (state.slots[i] === null) emptyIndices.push(i);
+        }
+        if (emptyIndices.length === 0) return false;
+
+        const slotIdx = pickPreferredSlot(emptyIndices);
+        const pet = PET_TYPES[Math.floor(Math.random() * PET_TYPES.length)];
+        const petName = pet.names[Math.floor(Math.random() * pet.names.length)];
+
+        let isVip = forceVip;
+        if (!isVip && state.vipPhaseTriggered) {
+          if (state.pendingVipSpawn) {
+            isVip = true;
+            state.pendingVipSpawn = false;
+          } else if (state.ordersSinceVip >= 2 || Math.random() < 0.38) {
+            isVip = true;
+          }
+        }
+
+        // 決定需求數量 (1~2 個)
+        let needCount = 1;
+        if (isVip) {
+          needCount = 2;
+        } else if (state.timeLeft > 50) {
+          needCount = Math.random() < 0.3 ? 2 : 1;
+        } else if (state.timeLeft > 30) {
+          needCount = Math.random() < 0.58 ? 2 : 1;
+        } else {
+          needCount = Math.random() < 0.68 ? 2 : 1;
+        }
+
+        const needs = [];
+        for (let i = 0; i < needCount; i++) {
+          needs.push(ITEM_KEYS[Math.floor(Math.random() * ITEM_KEYS.length)]);
+        }
+
+        // 耐心時間：公平且有節奏感，VIP 更快但合理可完成
+        let maxPatience;
+        if (isVip) {
+          maxPatience = 6.8 + Math.random() * 0.9; // 約 6.8 ~ 7.7 秒
+        } else if (state.timeLeft > 45) {
+          maxPatience = needCount === 2 ? 12.2 : 10.2;
+        } else if (state.timeLeft > 30) {
+          maxPatience = needCount === 2 ? 10.8 : 9.0;
+        } else {
+          maxPatience = needCount === 2 ? 9.8 : 8.2;
+        }
+
+        const customer = {
+          id: state.nextCustomerId++,
+          slotIdx,
+          emoji: pet.emoji,
+          name: isVip ? "VIP " + petName : petName,
+          needs,
+          fulfilled: 0,
+          isVip,
+          patience: maxPatience,
+          maxPatience,
+          exiting: false,
+          exitReason: null, // happy | angry
+          moodTimer: 0,
+          moodIcon: "",
+          dom: null,
+        };
+
+        if (isVip) {
+          state.ordersSinceVip = 0;
+          sound.playVipArrive();
+          flashVip();
+        } else {
+          state.ordersSinceVip++;
+          sound.playDoorBell();
+        }
+        ringBell();
+
+        state.slots[slotIdx] = customer;
+        renderCustomerSlot(slotIdx, true);
+
+        // 若目前沒有目標客人，自動選取新來的
+        if (state.activeSlot === -1 || !state.slots[state.activeSlot] || state.slots[state.activeSlot].exiting) {
+          setActiveSlot(slotIdx);
+        } else if (isVip) {
+          // 黃金VIP來店時可溫柔提醒玩家注意，若目前客人耐心充裕則維持原選取以免手忙腳亂
+          const cur = state.slots[state.activeSlot];
+          if (cur && cur.fulfilled === 0 && cur.patience > 4) {
+            setActiveSlot(slotIdx);
+          }
+        }
+        return true;
+      }
+
+      function renderCustomerSlot(slotIdx, isEntering = false) {
+        const container = el.slotEls[slotIdx];
+        const c = state.slots[slotIdx];
+        container.innerHTML = "";
+
+        if (!c) {
+          const ph = document.createElement("div");
+          ph.className = "slot-placeholder";
+          container.appendChild(ph);
+          return;
+        }
+
+        const card = document.createElement("div");
+        card.className = "customer-card";
+        if (c.isVip) card.classList.add("vip");
+        if (state.activeSlot === slotIdx && !c.exiting) card.classList.add("active");
+        if (isEntering) card.classList.add("entering");
+
+        // 對話框
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+
+        if (c.isVip) {
+          const vipTag = document.createElement("div");
+          vipTag.className = "vip-tag";
+          vipTag.textContent = "VIP ×2";
+          bubble.appendChild(vipTag);
+        }
+
+        const pointer = document.createElement("div");
+        pointer.className = "active-pointer";
+        pointer.textContent = "🔽";
+        bubble.appendChild(pointer);
+
+        const needsList = document.createElement("div");
+        needsList.className = "needs-list";
+
+        c.needs.forEach((key, idx) => {
+          if (idx > 0) {
+            const arrow = document.createElement("span");
+            arrow.className = "order-arrow";
+            arrow.textContent = "›";
+            needsList.appendChild(arrow);
+          }
+          const ns = document.createElement("div");
+          ns.className = "need-slot";
+          if (idx < c.fulfilled) {
+            ns.classList.add("done");
+          } else if (idx === c.fulfilled) {
+            ns.classList.add("next-target");
+          }
+          const em = document.createElement("span");
+          em.className = "need-emoji";
+          em.textContent = ITEMS[key].emoji;
+          ns.appendChild(em);
+          needsList.appendChild(ns);
+        });
+        bubble.appendChild(needsList);
+
+        const pWrap = document.createElement("div");
+        pWrap.className = "patience-wrap";
+        const pFill = document.createElement("div");
+        pFill.className = "patience-fill";
+        pWrap.appendChild(pFill);
+        bubble.appendChild(pWrap);
+
+        // 毛孩頭像本體
+        const body = document.createElement("div");
+        body.className = "pet-body";
+        body.textContent = c.emoji;
+
+        const mood = document.createElement("div");
+        mood.className = "pet-mood";
+        body.appendChild(mood);
+
+        const nameTag = document.createElement("div");
+        nameTag.className = "pet-name";
+        nameTag.textContent = c.name;
+
+        card.appendChild(bubble);
+        card.appendChild(body);
+        card.appendChild(nameTag);
+
+        card.addEventListener("click", () => {
+          if (state.mode !== "playing" || c.exiting) return;
+          sound.ensureContext();
+          setActiveSlot(slotIdx);
+          sound.playPop(440);
+        });
+
+        container.appendChild(card);
+
+        c.dom = {
+          card,
+          bubble,
+          needSlots: Array.from(needsList.querySelectorAll(".need-slot")),
+          patienceFill: pFill,
+          mood,
+        };
+        updateCustomerPatienceUI(c);
+      }
+
+      function updateCustomerPatienceUI(c) {
+        if (!c || !c.dom) return;
+        const ratio = Math.max(0, Math.min(1, c.patience / c.maxPatience));
+        const fill = c.dom.patienceFill;
+        fill.style.width = (ratio * 100).toFixed(1) + "%";
+        fill.classList.remove("warn", "danger");
+        if (ratio < 0.3) {
+          fill.classList.add("danger");
+        } else if (ratio < 0.6) {
+          fill.classList.add("warn");
+        }
+      }
+
+      function setCustomerMood(c, icon, duration = 0.65) {
+        if (!c || !c.dom) return;
+        c.moodIcon = icon;
+        c.moodTimer = duration;
+        c.dom.mood.textContent = icon;
+        c.dom.mood.classList.add("show");
+      }
+
+      function setActiveSlot(slotIdx) {
+        state.activeSlot = slotIdx;
+        state.slots.forEach((c, idx) => {
+          if (c && c.dom) {
+            c.dom.card.classList.toggle("active", idx === slotIdx && !c.exiting);
+          }
+        });
+      }
+
+      function autoSelectNextActive() {
+        let bestIdx = -1;
+        let minRatio = Infinity;
+        state.slots.forEach((c, idx) => {
+          if (!c || c.exiting) return;
+          const r = c.patience / c.maxPatience;
+          if (r < minRatio) {
+            minRatio = r;
+            bestIdx = idx;
+          }
+        });
+        setActiveSlot(bestIdx);
+      }
+
+      /* ===== 互動：點擊商品按鈕 ===== */
+      function handleServeItem(itemKey, btnEl) {
+        if (state.mode !== "playing") return;
+        sound.ensureContext();
+
+        // 按鈕 Q 彈回饋
+        if (btnEl) {
+          btnEl.classList.add("pressed");
+          setTimeout(() => btnEl.classList.remove("pressed"), 110);
+        }
+
+        // 確認目標客人
+        let target = state.activeSlot >= 0 ? state.slots[state.activeSlot] : null;
+        if (!target || target.exiting) {
+          autoSelectNextActive();
+          target = state.activeSlot >= 0 ? state.slots[state.activeSlot] : null;
+        }
+        if (!target) {
+          sound.playPop(330);
+          return;
+        }
+
+        const expectedKey = target.needs[target.fulfilled];
+        const targetPos = getShellRelativeCenter(target.dom.bubble);
+
+        if (itemKey === expectedKey) {
+          // ✅ 答對商品！
+          const item = ITEMS[itemKey];
+          sound.playPop(item.tone);
+
+          const slotNode = target.dom.needSlots[target.fulfilled];
+          spawnFlyingItem(item.emoji, btnEl, slotNode);
+
+          if (slotNode) {
+            slotNode.classList.remove("next-target");
+            slotNode.classList.add("done");
+          }
+
+          target.fulfilled++;
+          target.dom.card.classList.remove("happy-pop");
+          void target.dom.card.offsetWidth;
+          target.dom.card.classList.add("happy-pop");
+
+          if (target.fulfilled < target.needs.length) {
+            // 還有下一個需求
+            const nextNode = target.dom.needSlots[target.fulfilled];
+            if (nextNode) nextNode.classList.add("next-target");
+            setCustomerMood(target, "😊", 0.45);
+          } else {
+            // 🎉 完成整筆訂單！
+            completeOrder(target, targetPos);
+          }
+        } else {
+          // ❌ 點錯商品：扣耐心、畫面微震、重置連擊
+          sound.playOops();
+          triggerShake();
+          flashHurt();
+
+          if (btnEl) {
+            btnEl.classList.remove("wrong-bump");
+            void btnEl.offsetWidth;
+            btnEl.classList.add("wrong-bump");
+          }
+
+          target.patience = Math.max(0.05, target.patience - 1.9);
+          updateCustomerPatienceUI(target);
+
+          target.dom.card.classList.remove("wrong-shake");
+          void target.dom.card.offsetWidth;
+          target.dom.card.classList.add("wrong-shake");
+          setCustomerMood(target, "💦", 0.75);
+
+          spawnFloatText("拿錯啦！💦", targetPos.x, targetPos.y - 8, "bad");
+          fx.burst(targetPos.x, targetPos.y, {
+            count: 7,
+            colors: ["#a8d5e5", "#f2b7ad"],
+            symbols: ["💦"],
+            speed: 110,
+            gravity: 340,
+          });
+
+          if (state.combo >= 2) {
+            showBanner(`Combo ${state.combo} 中斷了，穩住加油！`, "combo-break", 1400);
+          }
+          state.combo = 0;
+          updateComboBadge(false);
+        }
+      }
+
+      function completeOrder(c, pos) {
+        c.exiting = true;
+        c.exitReason = "happy";
+        setCustomerMood(c, "💖", 0.8);
+        c.dom.card.classList.remove("active");
+        c.dom.card.classList.add("leaving-happy");
+
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        state.servedCount++;
+        if (c.isVip) state.vipServed++;
+
+        // 計算營收
+        const base = c.needs.reduce((sum, key) => sum + ITEMS[key].price, 0);
+        const subtotal = c.isVip ? base * 2 : base;
+        const tip = getComboTip(state.combo);
+        const total = subtotal + tip;
+
+        state.revenue += total;
+
+        sound.playChaChing(state.combo, c.isVip);
+        ringBell();
+        updateHud(true);
+        updateComboBadge(true);
+
+        // 飄字回饋
+        if (c.isVip) {
+          spawnFloatText(`+$${total}! 👑VIP×2`, pos.x, pos.y - 16, "vip");
+        } else {
+          spawnFloatText(`+$${total}! ✨`, pos.x, pos.y - 12);
+        }
+        if (tip > 0) {
+          spawnFloatText(`+${tip} 小費 (Combo ${state.combo})`, pos.x, pos.y + 18, "tip");
+        }
+
+        // 粒子特效
+        fx.burst(pos.x, pos.y, {
+          count: c.isVip ? 26 : 16,
+          colors: c.isVip
+            ? ["#ffd24d", "#ffea85", "#ffb861", "#fffdf9"]
+            : ["#ffb861", "#75a387", "#ffd24d", "#f7a89e"],
+          symbols: c.isVip ? ["👑", "✨", "🪙", "💛"] : ["✨", "💚", "🪙"],
+          speed: c.isVip ? 250 : 195,
+          gravity: 340,
+        });
+
+        // 馬上把焦點切給下一位
+        if (state.activeSlot === c.slotIdx) {
+          state.activeSlot = -1;
+          autoSelectNextActive();
+        }
+
+        // 0.36 秒後清空欄位並更快補位
+        const slotIdx = c.slotIdx;
+        const customerId = c.id;
+        setTimeout(() => {
+          if (state.slots[slotIdx] && state.slots[slotIdx].id === customerId) {
+            state.slots[slotIdx] = null;
+            renderCustomerSlot(slotIdx);
+            if (state.mode === "playing" && countActiveCustomers() === 0) {
+              state.spawnTimer = Math.min(state.spawnTimer, 0.25);
+            }
+          }
+        }, 360);
+      }
+
+      function customerLeaveAngry(c) {
+        c.exiting = true;
+        c.exitReason = "angry";
+        setCustomerMood(c, "💢", 0.9);
+        c.dom.card.classList.remove("active");
+        c.dom.card.classList.add("leaving-angry");
+
+        const pos = getShellRelativeCenter(c.dom.bubble);
+        sound.playLeave();
+        triggerShake();
+        flashHurt();
+
+        spawnFloatText("生氣離開了 💢", pos.x, pos.y - 6, "bad");
+
+        if (state.combo >= 2) {
+          showBanner(`Combo ${state.combo} 中斷了`, "combo-break", 1300);
+        }
+        state.combo = 0;
+        updateComboBadge(false);
+
+        const lostHeartIdx = state.hearts - 1;
+        state.hearts = Math.max(0, state.hearts - 1);
+        updateHearts(lostHeartIdx);
+
+        if (state.activeSlot === c.slotIdx) {
+          state.activeSlot = -1;
+          autoSelectNextActive();
+        }
+
+        const slotIdx = c.slotIdx;
+        const customerId = c.id;
+        setTimeout(() => {
+          if (state.slots[slotIdx] && state.slots[slotIdx].id === customerId) {
+            state.slots[slotIdx] = null;
+            renderCustomerSlot(slotIdx);
+          }
+        }, 420);
+
+        if (state.hearts <= 0) {
+          setTimeout(() => {
+            if (state.mode === "playing") {
+              endGame(true);
+            }
+          }, 360);
+        }
+      }
+
+      /* ===== 主迴圈 ===== */
+      function gameLoop(now) {
+        const dt = Math.min(0.1, Math.max(0, (now - state.lastFrameTime) / 1000));
+        state.lastFrameTime = now;
+
+        fx.updateAndDraw(dt);
+
+        if (state.mode === "playing") {
+          state.timeLeft -= dt;
+
+          // 倒數最後 5 秒輕微提醒音
+          const whole = Math.ceil(state.timeLeft);
+          if (whole !== state.lastWholeSecond) {
+            state.lastWholeSecond = whole;
+            if (whole <= 5 && whole >= 1) {
+              sound.playTick();
+            }
+          }
+
+          // 剩餘 30 秒：開啟黃金VIP時段！
+          if (!state.vipPhaseTriggered && state.timeLeft <= VIP_START_TIME) {
+            state.vipPhaseTriggered = true;
+            state.pendingVipSpawn = true;
+            showBanner("👑 黃金VIP毛孩來店！雙倍營業額！", "vip", 2800);
+            const spawned = spawnCustomer(true);
+            if (spawned) {
+              state.pendingVipSpawn = false;
+            }
+          }
+
+          // 更新每位顧客耐心
+          for (let i = 0; i < MAX_SLOTS; i++) {
+            const c = state.slots[i];
+            if (!c || c.exiting) continue;
+
+            if (c.moodTimer > 0) {
+              c.moodTimer -= dt;
+              if (c.moodTimer <= 0 && c.dom) {
+                c.dom.mood.classList.remove("show");
+              }
+            }
+
+            c.patience -= dt;
+            if (c.patience <= 0) {
+              c.patience = 0;
+              updateCustomerPatienceUI(c);
+              customerLeaveAngry(c);
+              continue;
+            }
+            if (c.patience / c.maxPatience < 0.28 && c.moodTimer <= 0) {
+              setCustomerMood(c, "💦", 0.35);
+            }
+            updateCustomerPatienceUI(c);
+          }
+
+          // 補位產生新顧客
+          const maxConcurrent = getMaxConcurrentCustomers();
+          const curActive = countActiveCustomers();
+          if (curActive < maxConcurrent) {
+            state.spawnTimer -= dt;
+            if (state.spawnTimer <= 0) {
+              const forceVip = state.vipPhaseTriggered && state.pendingVipSpawn;
+              if (spawnCustomer(forceVip) && forceVip) {
+                state.pendingVipSpawn = false;
+              }
+              // 依時段調整下一位客人間隔
+              if (state.timeLeft > 45) {
+                state.spawnTimer = 2.0 + Math.random() * 0.9;
+              } else if (state.timeLeft > 30) {
+                state.spawnTimer = 1.5 + Math.random() * 0.8;
+              } else {
+                state.spawnTimer = 1.25 + Math.random() * 0.7;
+              }
+            }
+          }
+
+          updateHud(false);
+
+          if (state.timeLeft <= 0) {
+            state.timeLeft = 0;
+            updateHud(false);
+            endGame(false);
+          }
+        }
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      /* ===== 遊戲流程：開始 / 結束 / 稱號 ===== */
+      function resetBoard() {
+        state.revenue = 0;
+        state.hearts = MAX_HEARTS;
+        state.timeLeft = GAME_DURATION;
+        state.lastWholeSecond = GAME_DURATION;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.servedCount = 0;
+        state.vipServed = 0;
+        state.slots = [null, null, null];
+        state.activeSlot = -1;
+        state.spawnTimer = 0.25;
+        state.vipPhaseTriggered = false;
+        state.pendingVipSpawn = false;
+        state.ordersSinceVip = 0;
+        el.eventBanner.classList.remove("show");
+        el.floatLayer.innerHTML = "";
+        fx.clear();
+
+        for (let i = 0; i < MAX_SLOTS; i++) {
+          renderCustomerSlot(i);
+        }
+        updateHud(false);
+        updateHearts(-1);
+        updateComboBadge(false);
+      }
+
+      function startGame() {
+        sound.ensureContext();
+        sound.playOpenShop();
+        if (state.countUpRaf) cancelAnimationFrame(state.countUpRaf);
+        resetBoard();
+        state.mode = "playing";
+        el.startOverlay.classList.add("hidden");
+        el.resultOverlay.classList.add("hidden");
+        // 開店立刻迎接第一位可愛毛孩！
+        spawnCustomer(false);
+        state.spawnTimer = 2.0;
+        state.lastFrameTime = performance.now();
+      }
+
+      function getRankInfo(revenue, closedEarly) {
+        if (revenue >= 4800) {
+          return {
+            badge: "👑 傳奇幸福店長",
+            legend: true,
+            emojis: ["👑", "🐶", "🎉"],
+            comment: "整條街的毛孩都排隊想來你的店！太傳奇啦！",
+          };
+        }
+        if (revenue >= 3500) {
+          return {
+            badge: "💖 幸福魔法師",
+            legend: true,
+            emojis: ["✨", "🐱", "💖"],
+            comment: "手速超快又細心，每位毛孩都閃閃發光回家囉！",
+          };
+        }
+        if (revenue >= 2200) {
+          return {
+            badge: "🌟 街區人氣王",
+            legend: false,
+            emojis: ["🌟", "🐶", "🎊"],
+            comment: "大家都在討論你的毛孩好生活！再衝一波 Combo 吧！",
+          };
+        }
+        if (revenue >= 1000) {
+          return {
+            badge: "🎀 溫柔小店長",
+            legend: false,
+            emojis: ["🎀", "🐰", "✨"],
+            comment: "做得超棒！留意 30 秒後的黃金 VIP 營收能翻倍喔～",
+          };
+        }
+        return {
+          badge: "🐾 實習鏟屎官",
+          legend: false,
+          emojis: ["🐾", "🐶", "💪"],
+          comment: closedEarly
+            ? "別氣餒～深呼吸再來一次，毛孩們明天還想找你玩！"
+            : "慢慢上手囉！連擊答對拿小費，營業額會飛起來！",
+        };
+      }
+
+      function animateCountUp(targetEl, targetValue) {
+        if (state.countUpRaf) cancelAnimationFrame(state.countUpRaf);
+        const startTime = performance.now();
+        const duration = 680;
+        const tick = (now) => {
+          const p = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          targetEl.textContent = formatMoney(Math.round(targetValue * eased));
+          if (p < 1) {
+            state.countUpRaf = requestAnimationFrame(tick);
+          } else {
+            targetEl.textContent = formatMoney(targetValue);
+          }
+        };
+        state.countUpRaf = requestAnimationFrame(tick);
+      }
+
+      function endGame(closedEarly) {
+        state.mode = "ended";
+        sound.playClosing(closedEarly);
+
+        const isNewRecord = state.revenue > state.bestRevenue && state.revenue > 0;
+        if (isNewRecord) {
+          state.bestRevenue = state.revenue;
+          saveBestRevenue(state.bestRevenue);
+        }
+
+        const rank = getRankInfo(state.revenue, closedEarly);
+        el.resultEmoji.innerHTML = rank.emojis.map((e) => `<span>${e}</span>`).join("");
+        el.resultTitle.textContent = closedEarly ? "提前打烊啦…" : "打烊囉！辛苦了";
+        el.resultRank.textContent = rank.badge;
+        el.resultRank.classList.toggle("legend", rank.legend);
+        el.newRecordTag.classList.toggle("hidden", !isNewRecord);
+        el.resBest.textContent = formatMoney(state.bestRevenue);
+        el.resServed.textContent = state.vipServed > 0
+          ? `${state.servedCount} 位 (含VIP ${state.vipServed})`
+          : `${state.servedCount} 位`;
+        el.resCombo.textContent = String(state.maxCombo);
+        el.resultComment.textContent = rank.comment;
+
+        el.resultOverlay.classList.remove("hidden");
+        animateCountUp(el.resRevenue, state.revenue);
+
+        if (!closedEarly || isNewRecord) {
+          fx.confettiShower(isNewRecord ? 56 : 30);
+        }
+        refreshStartBest();
+      }
+
+      function goHome() {
+        sound.ensureContext();
+        sound.playPop(523.25);
+        state.mode = "title";
+        resetBoard();
+        el.resultOverlay.classList.add("hidden");
+        el.startOverlay.classList.remove("hidden");
+        refreshStartBest();
+      }
+
+      /* ===== 事件綁定 ===== */
+      el.itemBtns.forEach((btn) => {
+        const key = btn.dataset.item;
+        btn.addEventListener("click", () => handleServeItem(key, btn));
+      });
+
+      el.startBtn.addEventListener("click", startGame);
+      el.retryBtn.addEventListener("click", startGame);
+      el.homeBtn.addEventListener("click", goHome);
+
+      el.soundBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sound.ensureContext();
+          sound.toggleMute();
+          updateSoundButtons();
+        });
+      });
+
+      // 鍵盤快速操作：1/2/3/4 (或 A/S/D/F) 服務商品，空白鍵/Enter 開店
+      const KEY_MAP = {
+        "1": "snack", "a": "snack", "A": "snack",
+        "2": "toy",   "s": "toy",   "S": "toy",
+        "3": "bath",  "d": "bath",  "D": "bath",
+        "4": "groom", "f": "groom", "F": "groom",
+      };
+      window.addEventListener("keydown", (e) => {
+        if (e.repeat) return;
+        if (state.mode === "playing" && KEY_MAP[e.key]) {
+          e.preventDefault();
+          const itemKey = KEY_MAP[e.key];
+          const btn = el.itemBtns.find((b) => b.dataset.item === itemKey);
+          handleServeItem(itemKey, btn);
+        } else if (e.key === "ArrowLeft" && state.mode === "playing") {
+          cycleActiveSlot(-1);
+        } else if (e.key === "ArrowRight" && state.mode === "playing") {
+          cycleActiveSlot(1);
+        } else if ((e.key === "Enter" || e.key === " ") && state.mode !== "playing") {
+          e.preventDefault();
+          startGame();
+        }
+      });
+
+      function cycleActiveSlot(dir) {
+        const occupied = [];
+        for (let i = 0; i < MAX_SLOTS; i++) {
+          if (state.slots[i] && !state.slots[i].exiting) occupied.push(i);
+        }
+        if (occupied.length <= 1) return;
+        const pos = occupied.indexOf(state.activeSlot);
+        const next = occupied[(pos + dir + occupied.length) % occupied.length];
+        setActiveSlot(next);
+        sound.playPop(440);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          state.lastFrameTime = performance.now();
+        }
+      });
+
+      /* ===== 初始化 ===== */
+      updateSoundButtons();
+      refreshStartBest();
+      resetBoard();
+      // 在開始畫面後方擺兩隻可愛預覽毛孩，更有店面氛圍感
+      state.slots[0] = { id: -1, slotIdx: 0, emoji: "🐱", name: "橘橘", needs: ["toy"], fulfilled: 0, isVip: false, patience: 10, maxPatience: 10, exiting: false, dom: null };
+      state.slots[2] = { id: -2, slotIdx: 2, emoji: "🐰", name: "棉花糖", needs: ["snack", "bath"], fulfilled: 0, isVip: false, patience: 10, maxPatience: 10, exiting: false, dom: null };
+      renderCustomerSlot(0, false);
+      renderCustomerSlot(2, false);
+
+      state.lastFrameTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    })();
+  </script>
+</body>
+</html>
